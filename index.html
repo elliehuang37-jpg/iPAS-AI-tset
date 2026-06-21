@@ -1,0 +1,1101 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="description" content="iPAS AI應用規劃師初級模擬測驗 PWA，可離線刷題與保存錯題紀錄。" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <title>iPAS AI應用規劃師｜初級模擬測驗</title>
+  <style>
+    :root {
+      --ink: #16202a;
+      --muted: #64717f;
+      --line: #d9e0e7;
+      --soft: #f5f7fa;
+      --panel: #ffffff;
+      --teal: #0f766e;
+      --teal-2: #e7f4f1;
+      --gold: #b7791f;
+      --gold-2: #fff7e6;
+      --red: #b42318;
+      --red-2: #fff0ed;
+      --green: #157347;
+      --green-2: #edf8f2;
+      --shadow: 0 14px 40px rgba(22, 32, 42, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, #eef4f7 0, #f8fafc 280px, #ffffff 100%);
+      letter-spacing: 0;
+    }
+
+    button, select {
+      font: inherit;
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 18px 40px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+
+    .title-block h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.55rem, 3vw, 2.4rem);
+      line-height: 1.15;
+      font-weight: 800;
+    }
+
+    .title-block p {
+      max-width: 760px;
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .exam-date {
+      min-width: 172px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, .82);
+      padding: 12px 14px;
+      border-radius: 8px;
+      text-align: right;
+      box-shadow: var(--shadow);
+    }
+
+    .exam-date strong {
+      display: block;
+      color: var(--teal);
+      font-size: 1.35rem;
+    }
+
+    .exam-date span {
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 16px;
+      padding: 16px;
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-size: .95rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .control {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .control label {
+      color: var(--ink);
+      font-weight: 700;
+      font-size: .92rem;
+    }
+
+    select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .segmented button {
+      border: 0;
+      border-right: 1px solid var(--line);
+      background: #fff;
+      padding: 9px 7px;
+      cursor: pointer;
+      color: var(--muted);
+      min-height: 42px;
+    }
+
+    .segmented button:last-child { border-right: 0; }
+    .segmented button.active {
+      background: var(--teal);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .primary, .secondary, .ghost {
+      width: 100%;
+      border-radius: 8px;
+      min-height: 44px;
+      padding: 10px 14px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: var(--teal);
+      color: #fff;
+    }
+
+    .secondary {
+      margin-top: 8px;
+      background: var(--gold-2);
+      color: #7a4b09;
+      border-color: #f2d39b;
+    }
+
+    .ghost {
+      margin-top: 8px;
+      background: #fff;
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 16px 0;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: var(--soft);
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 1.28rem;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: .84rem;
+    }
+
+    .note {
+      border-left: 4px solid var(--gold);
+      padding: 10px 12px;
+      background: var(--gold-2);
+      color: #62420d;
+      line-height: 1.55;
+      font-size: .92rem;
+      border-radius: 6px;
+    }
+
+    .install-status {
+      display: grid;
+      gap: 8px;
+      margin: 14px 0;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--soft);
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: .88rem;
+    }
+
+    .install-status strong {
+      color: var(--ink);
+    }
+
+    .quiz {
+      padding: 20px;
+      min-height: 620px;
+    }
+
+    .quiz-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .progress-text {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .progress-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--soft);
+      overflow: hidden;
+      margin-top: 8px;
+      border: 1px solid var(--line);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--teal), #22a699);
+      transition: width .2s ease;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tag {
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: .82rem;
+      color: var(--muted);
+      background: var(--soft);
+      border: 1px solid var(--line);
+    }
+
+    .tag.subject {
+      color: var(--teal);
+      background: var(--teal-2);
+      border-color: #b7dfd7;
+      font-weight: 700;
+    }
+
+    .question {
+      font-size: clamp(1.12rem, 2vw, 1.45rem);
+      line-height: 1.65;
+      margin: 0 0 18px;
+      font-weight: 800;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .option {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      text-align: left;
+      border-radius: 8px;
+      padding: 12px;
+      cursor: pointer;
+      line-height: 1.55;
+      min-height: 58px;
+    }
+
+    .option:hover { border-color: #8dbdb6; background: #fbfefd; }
+    .option[disabled] { cursor: default; opacity: 1; }
+    .option .letter {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .option.correct {
+      border-color: #86caa8;
+      background: var(--green-2);
+    }
+
+    .option.correct .letter {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .option.wrong {
+      border-color: #f0aaa2;
+      background: var(--red-2);
+    }
+
+    .option.wrong .letter {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .explain {
+      display: none;
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--teal);
+      background: #fbfefd;
+      border-radius: 8px;
+      padding: 13px 14px;
+      line-height: 1.65;
+      margin: 8px 0 16px;
+    }
+
+    .explain.show { display: block; }
+    .explain strong { color: var(--teal); }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .inline-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 10px 13px;
+      min-height: 42px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .inline-btn.primary-inline {
+      background: var(--teal);
+      color: #fff;
+      border-color: var(--teal);
+    }
+
+    .inline-btn:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .result {
+      display: none;
+      padding: 16px;
+      border: 1px solid var(--line);
+      background: var(--soft);
+      border-radius: 8px;
+      margin-top: 16px;
+    }
+
+    .result.show { display: block; }
+
+    .result h2 {
+      margin: 0 0 8px;
+      font-size: 1.45rem;
+    }
+
+    .review-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .review-item {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+      line-height: 1.55;
+    }
+
+    .review-item b {
+      color: var(--red);
+    }
+
+    .empty-state {
+      padding: 32px 18px;
+      text-align: center;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    @media (max-width: 860px) {
+      .topbar {
+        display: grid;
+      }
+
+      .exam-date {
+        text-align: left;
+        width: 100%;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+      }
+
+      .quiz {
+        min-height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="title-block">
+        <h1>iPAS AI應用規劃師初級模擬測驗</h1>
+        <p>依官方初級考科範圍與歷屆公告試題考點製作的自我練習題庫，聚焦人工智慧基礎、資料處理、機器學習、生成式 AI 應用與導入規劃。題目為考點改寫練習，非官方題庫。</p>
+      </div>
+      <div class="exam-date">
+        <strong>08/15</strong>
+        <span>2026 八月初級考試</span>
+      </div>
+    </header>
+
+    <section class="layout">
+      <aside class="panel sidebar">
+        <p class="section-title">刷題設定</p>
+
+        <div class="control">
+          <label for="subjectFilter">科目</label>
+          <select id="subjectFilter">
+            <option value="all">全部科目</option>
+            <option value="s1">科目 1：人工智慧基礎概論</option>
+            <option value="s2">科目 2：生成式 AI 應用與規劃</option>
+            <option value="wrong">只練錯題</option>
+            <option value="starred">只練收藏題</option>
+          </select>
+        </div>
+
+        <div class="control">
+          <label for="topicFilter">主題</label>
+          <select id="topicFilter">
+            <option value="all">全部主題</option>
+          </select>
+        </div>
+
+        <p class="section-title">題數</p>
+        <div class="segmented" role="group" aria-label="題數">
+          <button type="button" class="active" data-count="10">10 題</button>
+          <button type="button" data-count="20">20 題</button>
+          <button type="button" data-count="40">40 題</button>
+        </div>
+
+        <button class="primary" id="startBtn" type="button">開始新測驗</button>
+        <button class="secondary" id="wrongBtn" type="button">錯題重練</button>
+        <button class="ghost" id="resetBtn" type="button">清除紀錄</button>
+        <button class="ghost" id="installBtn" type="button" hidden>安裝到裝置</button>
+
+        <div class="install-status">
+          <strong id="pwaStatus">PWA 模式準備中</strong>
+          <span id="pwaHint">上架 GitHub Pages 後，可安裝到手機或桌面並離線刷題。</span>
+        </div>
+
+        <div class="stats" aria-live="polite">
+          <div class="metric">
+            <strong id="totalDone">0</strong>
+            <span>累計作答</span>
+          </div>
+          <div class="metric">
+            <strong id="accuracy">--</strong>
+            <span>累計正確率</span>
+          </div>
+          <div class="metric">
+            <strong id="wrongCount">0</strong>
+            <span>錯題庫</span>
+          </div>
+          <div class="metric">
+            <strong id="starCount">0</strong>
+            <span>收藏題</span>
+          </div>
+        </div>
+
+        <div class="note">建議每次刷 10 題，答完立刻看解析；連續錯 2 次的觀念，回到官方學習指引重讀。</div>
+      </aside>
+
+      <section class="panel quiz" aria-live="polite">
+        <div class="quiz-head">
+          <div>
+            <div class="progress-text" id="progressText">尚未開始</div>
+            <div class="progress-bar" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+          </div>
+          <div class="progress-text" id="scoreText">得分 0</div>
+        </div>
+
+        <div id="quizArea" class="empty-state">
+          選擇科目與題數後，按「開始新測驗」。這份題庫目前有 500 題，適合用來建立考前手感。
+        </div>
+
+        <div class="result" id="resultBox"></div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const questionBank = [
+      { id: "s1-001", subject: "s1", topic: "AI概念", q: "企業導入 AI 時，若目標是從大量歷史銷售資料中找出趨勢與洞察，最接近哪一類 AI 應用？", options: ["生成型 AI", "分析型 AI", "語音合成 AI", "強化學習代理"], answer: 1, exp: "分析型 AI 主要用於從資料中找出模式、趨勢與洞察，協助決策。" },
+      { id: "s1-002", subject: "s1", topic: "AI概念", q: "下列哪一項最能描述生成式 AI 的特色？", options: ["只能判斷輸入資料是否正確", "依照提示或條件產生文字、圖片、語音等內容", "只適合做資料庫查詢", "不需要任何資料或模型即可運作"], answer: 1, exp: "生成式 AI 的重點是產生新內容，例如文字、圖片、語音、影片或程式碼。" },
+      { id: "s1-003", subject: "s1", topic: "AI治理", q: "公司使用 AI 分析會員資料前，最優先要確認的是什麼？", options: ["模型名稱是否最新", "資料蒐集與使用是否符合法規與授權", "圖表顏色是否一致", "是否使用最高階電腦"], answer: 1, exp: "涉及會員或個人資料時，合法性、授權、隱私與安全是導入前的基本門檻。" },
+      { id: "s1-004", subject: "s1", topic: "資料概念", q: "Excel 會員清單、交易明細與資料庫表格通常屬於哪一種資料型態？", options: ["結構化資料", "非結構化資料", "合成資料", "影像資料"], answer: 0, exp: "具有固定欄位與列的資料，例如 Excel 或關聯式資料庫，通常屬於結構化資料。" },
+      { id: "s1-005", subject: "s1", topic: "資料概念", q: "顧客留言、客服錄音、產品圖片較常被歸類為哪一種資料？", options: ["結構化資料", "非結構化資料", "主鍵資料", "維度資料"], answer: 1, exp: "文字、圖片、音訊、影片多半沒有固定欄列格式，通常屬於非結構化資料。" },
+      { id: "s1-006", subject: "s1", topic: "資料處理", q: "資料清洗主要處理下列哪一類問題？", options: ["缺值、重複值、錯誤值與離群值", "只處理簡報排版", "只增加資料筆數", "只負責購買資料"], answer: 0, exp: "資料清洗的目標是提升資料品質，常見處理包含缺值、重複、錯誤與異常值。" },
+      { id: "s1-007", subject: "s1", topic: "資料處理", q: "若資料欄位中的年齡出現 -5 歲，最可能屬於哪一種資料品質問題？", options: ["正常值", "錯誤值", "標籤資料", "降維結果"], answer: 1, exp: "年齡為負數不符合合理範圍，屬於明顯錯誤值，應檢查與修正。" },
+      { id: "s1-008", subject: "s1", topic: "資料分析", q: "平均值容易受到哪一種資料狀況影響？", options: ["極端值或離群值", "欄位名稱太短", "資料已排序", "資料有主鍵"], answer: 0, exp: "平均值會受到極端值拉動，因此需要搭配中位數、分布與離群值檢查。" },
+      { id: "s1-009", subject: "s1", topic: "資料分析", q: "想觀察兩個變數之間是否有相關性，較適合使用哪一種圖表？", options: ["散佈圖", "圓餅圖", "甘特圖", "組織圖"], answer: 0, exp: "散佈圖適合觀察兩個變數之間的關係，例如正相關、負相關或無明顯相關。" },
+      { id: "s1-010", subject: "s1", topic: "機器學習", q: "已知過去會員是否流失，訓練模型預測新會員流失風險，屬於哪一類學習？", options: ["監督式學習", "非監督式學習", "資料視覺化", "資料匿名化"], answer: 0, exp: "已有標籤答案，例如是否流失，用來訓練模型做分類或預測，屬於監督式學習。" },
+      { id: "s1-011", subject: "s1", topic: "機器學習", q: "沒有預先標註答案，只想依消費行為把會員分成不同群組，最接近哪一類方法？", options: ["非監督式學習", "監督式學習", "文字生成", "規則式權限控管"], answer: 0, exp: "分群常用於非監督式學習，目標是從資料本身找出自然群組。" },
+      { id: "s1-012", subject: "s1", topic: "機器學習", q: "預測下個月銷售額這類連續數值，較接近哪一種任務？", options: ["迴歸", "分類", "分群", "翻譯"], answer: 0, exp: "預測連續數值通常是迴歸任務；分類則是預測類別。" },
+      { id: "s1-013", subject: "s1", topic: "機器學習", q: "判斷一封信是垃圾郵件或正常郵件，較接近哪一種任務？", options: ["分類", "迴歸", "資料壓縮", "流程圖繪製"], answer: 0, exp: "垃圾郵件偵測是在有限類別中判斷結果，因此屬於分類任務。" },
+      { id: "s1-014", subject: "s1", topic: "模型評估", q: "將資料分成訓練資料與測試資料的主要目的為何？", options: ["確認模型是否能泛化到未見過資料", "讓檔案比較小", "避免所有資料被儲存", "讓使用者介面更美觀"], answer: 0, exp: "測試資料用來檢查模型在未見資料上的表現，避免只記住訓練資料。" },
+      { id: "s1-015", subject: "s1", topic: "AI治理", q: "AI 模型對某些族群產生不公平結果，主要涉及哪一項風險？", options: ["偏誤與公平性", "螢幕解析度", "網頁排版", "檔案壓縮率"], answer: 0, exp: "模型偏誤會造成不公平或歧視性結果，是 AI 治理的重要議題。" },
+      { id: "s1-016", subject: "s1", topic: "AI概念", q: "推薦系統依照使用者過去行為推薦商品，最主要是為了達成什麼企業目的？", options: ["個人化服務與提升轉換", "刪除所有資料", "取代公司治理", "避免使用資料"], answer: 0, exp: "推薦系統常用於個人化體驗、提高互動與成交轉換。" },
+      { id: "s1-017", subject: "s1", topic: "資料安全", q: "為降低個資外洩風險，下列哪一項做法較適合？", options: ["權限控管與資料去識別化", "將完整會員資料貼到公開平台", "取消所有人工覆核", "讓所有部門共用同一組密碼"], answer: 0, exp: "權限控管、去識別化、加密與稽核是資料安全常見控制措施。" },
+      { id: "s1-018", subject: "s1", topic: "資料處理", q: "將不同單位的銷售金額統一成相同幣別與格式，屬於資料處理中的哪一步？", options: ["資料轉換", "模型部署", "生成圖片", "使用者訪談"], answer: 0, exp: "格式、單位、資料型別的調整屬於資料轉換，目的是讓資料可比較與分析。" },
+      { id: "s1-019", subject: "s1", topic: "資料分析", q: "描述目前銷售額、平均客單價、各區排名，較接近哪一種分析？", options: ["敘述性分析", "強化學習", "機器翻譯", "語音生成"], answer: 0, exp: "敘述性分析用於說明現況與資料特徵，例如平均、總量、排名與趨勢。" },
+      { id: "s1-020", subject: "s1", topic: "機器學習", q: "下列哪一項最像強化學習的概念？", options: ["系統透過獎懲回饋學習最佳行動", "手動輸入每一筆交易", "只把資料做成表格", "把簡報轉成 PDF"], answer: 0, exp: "強化學習強調代理人與環境互動，透過獎懲回饋學習策略。" },
+      { id: "s1-021", subject: "s1", topic: "AI概念", q: "語音辨識、影像辨識、自然語言處理分別對應 AI 的哪類能力？", options: ["感知與理解能力", "只屬於會計功能", "只能用於硬體製造", "資料刪除能力"], answer: 0, exp: "AI 可模擬人的看、聽、讀、理解等能力，語音、影像與語言處理都屬於常見 AI 應用。" },
+      { id: "s1-022", subject: "s1", topic: "生成式AI概念", q: "鑑別式 AI 與生成式 AI 的主要差異是什麼？", options: ["鑑別式偏判斷分類，生成式偏產生內容", "鑑別式一定不用資料", "生成式只能用在 Excel", "兩者完全相同"], answer: 0, exp: "鑑別式 AI 常用於分類、判斷、預測；生成式 AI 則用於產出新內容。" },
+      { id: "s1-023", subject: "s1", topic: "資料概念", q: "JSON、XML 這類有標籤或階層但不一定固定表格欄位的資料，常被歸類為什麼？", options: ["半結構化資料", "完全非資料", "影像資料", "模型參數"], answer: 0, exp: "JSON、XML 具備一定結構但比表格彈性，通常屬於半結構化資料。" },
+      { id: "s1-024", subject: "s1", topic: "資料處理", q: "當資料缺值比例很高且欄位對分析非常重要時，最好的做法通常是什麼？", options: ["評估缺值原因與影響，再決定補值、刪除或重新蒐集", "一律填 0", "一律刪除整個資料庫", "忽略不管"], answer: 0, exp: "缺值處理需依業務與資料脈絡判斷，不能只用單一規則處理所有情況。" },
+      { id: "s1-025", subject: "s1", topic: "模型評估", q: "模型在訓練資料表現很好，但在新資料表現很差，可能發生什麼問題？", options: ["過度擬合", "資料已匿名化", "選單太多", "報表太漂亮"], answer: 0, exp: "過度擬合代表模型過度記住訓練資料，導致泛化能力不足。" },
+      { id: "s1-026", subject: "s1", topic: "AI治理", q: "要求 AI 系統輸出可追溯、可說明，主要呼應哪一項治理概念？", options: ["透明性與可解釋性", "字型大小", "螢幕亮度", "促銷折扣"], answer: 0, exp: "透明性與可解釋性有助於使用者理解模型依據，也利於責任追蹤。" },
+      { id: "s1-027", subject: "s1", topic: "資料分析", q: "想知道業績下滑的可能原因，從區域、產品、客群多角度拆解，較接近哪一種分析？", options: ["探索性分析", "資料刪除", "語音辨識", "影像生成"], answer: 0, exp: "探索性分析強調從多角度探索資料，找出可能關聯、異常與原因線索。" },
+      { id: "s1-028", subject: "s1", topic: "模型應用", q: "用 AI 預測哪些客戶下月最可能購買，最直接可支持哪一項管理行動？", options: ["名單排序與精準行銷", "刪除會員制度", "停止資料蒐集", "降低所有商品價格"], answer: 0, exp: "購買機率預測可用於名單優先順序、行銷資源配置與轉換率提升。" },
+      { id: "s1-029", subject: "s1", topic: "AI治理", q: "使用生成式 AI 產出對外文案時，仍需人工檢查的主要原因是什麼？", options: ["可能有錯誤、偏誤、侵權或不符合品牌語氣", "AI 輸出一定都是正確答案", "人工檢查只為了拉長時間", "生成式 AI 不能產出文字"], answer: 0, exp: "生成式 AI 有幻覺、偏誤、著作權與品牌一致性風險，對外內容應人工覆核。" },
+      { id: "s1-030", subject: "s1", topic: "AI概念", q: "AI 導入到實際業務流程後持續監測成效與調整，屬於哪一種落地思維？", options: ["部署後優化與持續改善", "只完成一次展示即可", "只追求工具新穎", "不需要 KPI"], answer: 0, exp: "AI 導入不是一次性活動，需持續監測、回饋、優化與治理。" },
+
+      { id: "s2-001", subject: "s2", topic: "No Code/Low Code", q: "No Code 平台最適合下列哪一種情境？", options: ["非技術人員快速建立簡單流程或原型", "開發大型底層作業系統核心", "完全取代所有資訊安全制度", "訓練新的大型語言模型"], answer: 0, exp: "No Code 強調視覺化與拖拉操作，適合非技術者快速建立簡單應用或驗證原型。" },
+      { id: "s2-002", subject: "s2", topic: "No Code/Low Code", q: "Low Code 相較 No Code 的主要差異是什麼？", options: ["可透過少量程式碼做進階客製與整合", "完全不能調整流程", "只能產生圖片", "不需要任何使用者"], answer: 0, exp: "Low Code 保留程式擴充能力，較適合有整合、客製或企業級流程需求的情境。" },
+      { id: "s2-003", subject: "s2", topic: "生成式AI工具", q: "使用生成式 AI 改寫業務話術時，下列哪一種提示方式較好？", options: ["只輸入：幫我寫", "說明角色、對象、情境、語氣、限制與輸出格式", "不提供任何背景", "只要求越長越好"], answer: 1, exp: "高品質提示通常包含角色、任務、背景、限制、格式、範例與迭代修正。" },
+      { id: "s2-004", subject: "s2", topic: "導入評估", q: "企業導入生成式 AI 前，最應先釐清哪一件事？", options: ["業務問題與導入目標", "員工星座", "網站背景音樂", "是否能一次取代所有人"], answer: 0, exp: "導入 AI 應先回到業務目標與痛點，避免為了工具而工具。" },
+      { id: "s2-005", subject: "s2", topic: "導入評估", q: "下列哪一項不是評估 AI 導入可行性時的核心考量？", options: ["資料可用性", "成本效益", "使用者採用意願", "辦公室牆面顏色"], answer: 3, exp: "AI 導入評估通常包含資料、效益、成本、風險、流程與採用意願。" },
+      { id: "s2-006", subject: "s2", topic: "導入規劃", q: "企業第一次導入 AI，較穩健的做法是什麼？", options: ["先選低風險高價值場景試點，再逐步擴大", "一次替換所有系統", "不設 KPI", "跳過使用者訓練"], answer: 0, exp: "試點有助於控制風險、驗證效益、累積內部經驗，再擴大導入。" },
+      { id: "s2-007", subject: "s2", topic: "導入規劃", q: "下列哪一項最適合作為客服 AI 導入的 KPI？", options: ["平均回覆時間下降、一次解決率提升、滿意度提升", "員工座位數增加", "簡報頁數增加", "檔名變長"], answer: 0, exp: "KPI 應連結業務成效，例如效率、品質、體驗、採用率與風險下降。" },
+      { id: "s2-008", subject: "s2", topic: "風險管理", q: "生成式 AI 一本正經產生錯誤內容，常被稱為什麼風險？", options: ["幻覺", "壓縮", "快取", "主鍵"], answer: 0, exp: "幻覺是生成式 AI 可能編造不正確資訊但語氣看似可信的風險。" },
+      { id: "s2-009", subject: "s2", topic: "風險管理", q: "員工把未公開財務資料貼到外部 AI 工具，最主要涉及哪一類風險？", options: ["資料外洩與機密保護", "字型不一致", "螢幕太亮", "題目太短"], answer: 0, exp: "機密資料輸入外部工具可能造成資料外洩、合約或法規風險。" },
+      { id: "s2-010", subject: "s2", topic: "生成式AI工具", q: "生成式 AI 在行銷部門常見的應用不包含下列哪一項？", options: ["文案草稿", "活動主題發想", "客群溝通版本改寫", "自動保證所有銷售成交"], answer: 3, exp: "AI 可協助內容與分析，但不能保證所有銷售成交。" },
+      { id: "s2-011", subject: "s2", topic: "導入評估", q: "若某流程資料不足、規則常變且風險很高，導入 AI 時應如何處理？", options: ["先補足資料與流程規範，降低風險後再試點", "直接全面上線", "不需人工覆核", "只換工具名稱"], answer: 0, exp: "資料不足且風險高的流程不宜直接全面導入，應先改善資料與流程基礎。" },
+      { id: "s2-012", subject: "s2", topic: "導入規劃", q: "AI 專案中的利害關係人管理，主要目的為何？", options: ["讓使用部門、IT、法務、管理層對目標與責任有共識", "讓會議變多", "取消專案時程", "避免任何溝通"], answer: 0, exp: "AI 導入常跨部門，需建立目標、責任、資源、風險與採用共識。" },
+      { id: "s2-013", subject: "s2", topic: "No Code/Low Code", q: "業務單位想快速建立 LINE 名單追蹤與提醒流程，且邏輯不複雜，較可能先考慮什麼？", options: ["No Code 自動化工具", "自行打造 GPU 叢集", "訓練基礎大模型", "完全不用流程設計"], answer: 0, exp: "簡單流程自動化與提醒適合從 No Code 工具切入，快速驗證效益。" },
+      { id: "s2-014", subject: "s2", topic: "Prompt", q: "要求 AI 產出主管簡報大綱時，加入「受眾為高階主管、每頁一個主訊息」屬於提示中的哪一類資訊？", options: ["背景與輸出限制", "資料刪除指令", "模型訓練資料", "密碼規則"], answer: 0, exp: "受眾、語氣、格式、長度、主訊息等都是可提升輸出品質的提示限制。" },
+      { id: "s2-015", subject: "s2", topic: "風險管理", q: "使用 AI 生成圖片或文案時，需注意哪一項法律或合規風險？", options: ["著作權與授權", "滑鼠品牌", "螢幕尺寸", "資料夾顏色"], answer: 0, exp: "生成內容可能涉及著作權、商標、肖像權或訓練資料授權議題。" },
+      { id: "s2-016", subject: "s2", topic: "導入規劃", q: "AI 導入後安排教育訓練與使用規範，主要是為了什麼？", options: ["提升採用率並降低誤用風險", "增加登入次數但不看成效", "避免任何人使用", "讓文件更厚"], answer: 0, exp: "教育訓練與規範能協助員工正確使用，提升採用率並降低風險。" },
+      { id: "s2-017", subject: "s2", topic: "生成式AI工具", q: "使用生成式 AI 做客服回覆建議時，最適合的控制機制是什麼？", options: ["高風險回覆需人工覆核，並建立知識庫依據", "讓 AI 自動承諾退款與法律責任", "不保存任何標準答案", "不限制語氣與內容"], answer: 0, exp: "客服 AI 應以可信知識庫為依據，高風險或敏感內容需人工覆核。" },
+      { id: "s2-018", subject: "s2", topic: "風險管理", q: "下列哪一項最能降低生成式 AI 輸出不一致的問題？", options: ["建立標準提示模板、品牌語氣規範與範例", "每次都隨意輸入不同要求", "不提供任何範例", "只要求 AI 自己決定全部規則"], answer: 0, exp: "模板、規範與範例能提高輸出穩定性，也方便團隊複製使用。" },
+      { id: "s2-019", subject: "s2", topic: "導入評估", q: "AI 專案成本效益評估中，效益不只包含省人力，還可能包含什麼？", options: ["錯誤率下降、決策速度提升、顧客體驗改善", "鍵盤顏色", "座位方向", "檔案名稱長度"], answer: 0, exp: "AI 效益可包含效率、品質、體驗、營收、風險控管與決策改善。" },
+      { id: "s2-020", subject: "s2", topic: "導入規劃", q: "從單一部門試點擴大到全公司前，最需要完成哪一項工作？", options: ["確認試點成效、風險控制、SOP 與資源配置", "刪除所有紀錄", "取消權限控管", "停止教育訓練"], answer: 0, exp: "擴大導入前需確認成果可複製、風險可控、流程與資源到位。" },
+      { id: "s2-021", subject: "s2", topic: "Prompt", q: "下列哪一個提示最可能得到可用的輸出？", options: ["請以台灣直銷業務主管口吻，寫 5 則 LINE 會員召回訊息，每則 80 字內，語氣溫暖但有行動呼籲", "寫一點東西", "越厲害越好", "幫我弄好"], answer: 0, exp: "明確指定角色、場景、數量、長度、語氣與目的，輸出通常更可控。" },
+      { id: "s2-022", subject: "s2", topic: "生成式AI工具", q: "用 AI 協助製作簡報時，最合理的期待是什麼？", options: ["協助架構、文案、版面草稿，但仍需人工審核與調整", "完全不需確認資料正確性", "自動取得所有公司機密", "保證一次通過所有主管審查"], answer: 0, exp: "AI 可大幅加速簡報草稿，但內容正確、商業判斷與品牌一致仍需人工負責。" },
+      { id: "s2-023", subject: "s2", topic: "風險管理", q: "AI 系統若沒有明確責任歸屬，發生錯誤決策時最可能產生什麼問題？", options: ["責任不清與治理缺口", "檔案太小", "網頁載入太快", "字型太一致"], answer: 0, exp: "AI 治理需要明確權責，包含誰審核、誰決策、誰監測與誰負責修正。" },
+      { id: "s2-024", subject: "s2", topic: "導入評估", q: "評估一個流程是否適合 AI 自動化時，下列哪一項通常是好訊號？", options: ["流程重複度高、規則清楚、資料充足、成效可衡量", "流程完全不可定義", "資料都在員工腦中且無法整理", "風險極高且不能覆核"], answer: 0, exp: "重複性高、資料可用、規則相對明確且可衡量的流程，較適合作為 AI 或自動化切入點。" },
+      { id: "s2-025", subject: "s2", topic: "No Code/Low Code", q: "No Code / Low Code 對企業 AI 民主化的意義是什麼？", options: ["降低技術門檻，讓更多業務與管理人員參與應用開發", "讓所有 IT 治理都失效", "只能用於娛樂", "禁止跨部門協作"], answer: 0, exp: "No Code / Low Code 可讓非工程背景的人更容易參與流程改善與 AI 應用設計。" },
+      { id: "s2-026", subject: "s2", topic: "導入規劃", q: "在 AI 導入計畫中設計人工覆核節點，最適合放在哪類任務？", options: ["高風險、對外承諾、法規或金錢相關任務", "所有低風險內部草稿都完全禁止", "純粹改變按鈕顏色", "無關決策的背景圖"], answer: 0, exp: "高風險任務應加入人工覆核，尤其涉及法規、財務、個資、對外承諾與品牌聲譽。" },
+      { id: "s2-027", subject: "s2", topic: "生成式AI工具", q: "RAG 概念在企業生成式 AI 應用中的主要價值是什麼？", options: ["結合企業知識來源，提高回答可依據性與更新性", "把所有資料刪除", "只改變網頁顏色", "讓模型完全不用檢索資料"], answer: 0, exp: "RAG 透過檢索外部或企業知識，再生成回答，可降低幻覺並提升資料依據。" },
+      { id: "s2-028", subject: "s2", topic: "風險管理", q: "若 AI 生成內容要發布到品牌社群，哪一個流程最合理？", options: ["AI 草稿、人工審核事實與語氣、確認授權後發布", "AI 生成後直接大量發布", "不看內容只看字數", "只要好看就不需確認"], answer: 0, exp: "對外發布需審查正確性、品牌語氣、法規、著作權與可能風險。" },
+      { id: "s2-029", subject: "s2", topic: "導入評估", q: "導入 AI 若只看工具功能、不看流程與人員採用，最可能造成什麼結果？", options: ["工具上線但沒有人真正使用或無法產生成效", "一定快速成功", "不需要管理支持", "自動解決所有文化問題"], answer: 0, exp: "AI 導入是流程、資料、人員、治理與工具的整合，不只是採購工具。" },
+      { id: "s2-030", subject: "s2", topic: "導入規劃", q: "AI 應用規劃師在企業中的核心角色最接近下列哪一項？", options: ["理解業務需求，評估工具與資料條件，協調導入、治理與優化", "只負責畫漂亮圖示", "只購買最貴工具", "完全不需理解業務"], answer: 0, exp: "AI 應用規劃師需跨業務、技術、資料與管理，推動 AI 從需求到落地與優化。" }
+    ];
+
+    questionBank.push(...buildHistoricalStyleQuestions(500 - questionBank.length));
+
+    const state = {
+      count: 10,
+      session: [],
+      current: 0,
+      score: 0,
+      answered: false,
+      selected: null,
+      answers: [],
+      records: loadRecords()
+    };
+
+    const subjectNames = {
+      s1: "科目 1：人工智慧基礎概論",
+      s2: "科目 2：生成式 AI 應用與規劃"
+    };
+
+    const el = {
+      subjectFilter: document.getElementById("subjectFilter"),
+      topicFilter: document.getElementById("topicFilter"),
+      startBtn: document.getElementById("startBtn"),
+      wrongBtn: document.getElementById("wrongBtn"),
+      resetBtn: document.getElementById("resetBtn"),
+      installBtn: document.getElementById("installBtn"),
+      pwaStatus: document.getElementById("pwaStatus"),
+      pwaHint: document.getElementById("pwaHint"),
+      totalDone: document.getElementById("totalDone"),
+      accuracy: document.getElementById("accuracy"),
+      wrongCount: document.getElementById("wrongCount"),
+      starCount: document.getElementById("starCount"),
+      progressText: document.getElementById("progressText"),
+      progressFill: document.getElementById("progressFill"),
+      scoreText: document.getElementById("scoreText"),
+      quizArea: document.getElementById("quizArea"),
+      resultBox: document.getElementById("resultBox")
+    };
+
+    init();
+    initPwa();
+
+    function init() {
+      renderTopicOptions();
+      renderStats();
+      document.querySelectorAll("[data-count]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-count]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.count = Number(btn.dataset.count);
+        });
+      });
+      el.subjectFilter.addEventListener("change", renderTopicOptions);
+      el.startBtn.addEventListener("click", () => startQuiz());
+      el.wrongBtn.addEventListener("click", () => {
+        el.subjectFilter.value = "wrong";
+        renderTopicOptions();
+        startQuiz();
+      });
+      el.resetBtn.addEventListener("click", resetRecords);
+    }
+
+    function initPwa() {
+      let deferredInstallPrompt = null;
+      const isFile = location.protocol === "file:";
+      const updateOnlineStatus = () => {
+        if (isFile) {
+          el.pwaStatus.textContent = "本機檔案模式";
+          el.pwaHint.textContent = "題庫可直接使用；安裝與離線快取需在 GitHub Pages 或 localhost 啟用。";
+          return;
+        }
+        el.pwaStatus.textContent = navigator.onLine ? "可線上使用" : "離線模式";
+        el.pwaHint.textContent = navigator.onLine ? "題庫與錯題紀錄會保存在此裝置。" : "已離線，仍可繼續刷已快取的題庫。";
+      };
+
+      updateOnlineStatus();
+      window.addEventListener("online", updateOnlineStatus);
+      window.addEventListener("offline", updateOnlineStatus);
+
+      window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        el.installBtn.hidden = false;
+      });
+
+      el.installBtn.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        el.installBtn.hidden = true;
+      });
+
+      window.addEventListener("appinstalled", () => {
+        el.installBtn.hidden = true;
+        el.pwaStatus.textContent = "已安裝";
+        el.pwaHint.textContent = "之後可從手機或桌面直接開啟刷題。";
+      });
+
+      if ("serviceWorker" in navigator && !isFile) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").then(() => {
+            el.pwaStatus.textContent = "可安裝與離線使用";
+            el.pwaHint.textContent = "已啟用快取；題庫更新後請重新整理一次。";
+          }).catch(() => {
+            el.pwaStatus.textContent = "PWA 快取尚未啟用";
+            el.pwaHint.textContent = "請確認網站是透過 HTTPS 或 localhost 開啟。";
+          });
+        });
+      }
+    }
+
+    function loadRecords() {
+      const fallback = { total: 0, correct: 0, wrongIds: [], starredIds: [] };
+      try {
+        return { ...fallback, ...JSON.parse(localStorage.getItem("ipas-aiap-quiz-records") || "{}") };
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveRecords() {
+      localStorage.setItem("ipas-aiap-quiz-records", JSON.stringify(state.records));
+      renderStats();
+    }
+
+    function renderStats() {
+      el.totalDone.textContent = state.records.total;
+      el.accuracy.textContent = state.records.total ? `${Math.round(state.records.correct / state.records.total * 100)}%` : "--";
+      el.wrongCount.textContent = state.records.wrongIds.length;
+      el.starCount.textContent = state.records.starredIds.length;
+    }
+
+    function renderTopicOptions() {
+      const currentSubject = el.subjectFilter.value;
+      const available = questionBank.filter((item) => {
+        if (currentSubject === "s1" || currentSubject === "s2") return item.subject === currentSubject;
+        if (currentSubject === "wrong") return state.records.wrongIds.includes(item.id);
+        if (currentSubject === "starred") return state.records.starredIds.includes(item.id);
+        return true;
+      });
+      const topics = [...new Set(available.map((item) => item.topic))].sort();
+      el.topicFilter.innerHTML = `<option value="all">全部主題</option>` + topics.map((topic) => `<option value="${topic}">${topic}</option>`).join("");
+    }
+
+    function getFilteredQuestions() {
+      const subject = el.subjectFilter.value;
+      const topic = el.topicFilter.value;
+      return questionBank.filter((item) => {
+        const subjectMatch =
+          subject === "all" ||
+          item.subject === subject ||
+          (subject === "wrong" && state.records.wrongIds.includes(item.id)) ||
+          (subject === "starred" && state.records.starredIds.includes(item.id));
+        const topicMatch = topic === "all" || item.topic === topic;
+        return subjectMatch && topicMatch;
+      });
+    }
+
+    function startQuiz() {
+      const pool = getFilteredQuestions();
+      el.resultBox.classList.remove("show");
+      el.resultBox.innerHTML = "";
+      if (!pool.length) {
+        el.quizArea.className = "empty-state";
+        el.quizArea.innerHTML = "目前沒有符合條件的題目。可以改選全部科目，或先累積錯題/收藏題後再練。";
+        updateProgress(0, 0);
+        return;
+      }
+      state.session = shuffle(pool).slice(0, Math.min(state.count, pool.length));
+      state.current = 0;
+      state.score = 0;
+      state.answered = false;
+      state.selected = null;
+      state.answers = [];
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const item = state.session[state.current];
+      state.answered = false;
+      state.selected = null;
+      updateProgress(state.current + 1, state.session.length);
+      el.scoreText.textContent = `得分 ${state.score}`;
+      el.quizArea.className = "";
+      const starred = state.records.starredIds.includes(item.id);
+      el.quizArea.innerHTML = `
+        <div class="tag-row">
+          <span class="tag subject">${subjectNames[item.subject]}</span>
+          <span class="tag">${item.topic}</span>
+          <span class="tag">${item.id}</span>
+        </div>
+        <p class="question">${escapeHtml(item.q)}</p>
+        <div class="options">
+          ${item.options.map((option, idx) => `
+            <button class="option" type="button" data-index="${idx}">
+              <span class="letter">${String.fromCharCode(65 + idx)}</span>
+              <span>${escapeHtml(option)}</span>
+            </button>
+          `).join("")}
+        </div>
+        <div class="explain" id="explainBox"></div>
+        <div class="actions">
+          <button class="inline-btn" type="button" id="starBtn">${starred ? "取消收藏" : "收藏本題"}</button>
+          <button class="inline-btn" type="button" id="showAnswerBtn">看解析</button>
+          <button class="inline-btn primary-inline" type="button" id="nextBtn" disabled>${state.current === state.session.length - 1 ? "看成績" : "下一題"}</button>
+        </div>
+      `;
+
+      document.querySelectorAll(".option").forEach((btn) => {
+        btn.addEventListener("click", () => selectOption(Number(btn.dataset.index)));
+      });
+      document.getElementById("showAnswerBtn").addEventListener("click", () => revealAnswer(null));
+      document.getElementById("nextBtn").addEventListener("click", nextQuestion);
+      document.getElementById("starBtn").addEventListener("click", () => toggleStar(item.id));
+    }
+
+    function selectOption(index) {
+      if (state.answered) return;
+      state.selected = index;
+      revealAnswer(index);
+    }
+
+    function revealAnswer(index) {
+      if (state.answered) return;
+      const item = state.session[state.current];
+      const isCorrect = index === item.answer;
+      state.answered = true;
+      if (isCorrect) state.score += 1;
+
+      state.records.total += 1;
+      if (isCorrect) state.records.correct += 1;
+      updateWrongRecord(item.id, isCorrect);
+      saveRecords();
+
+      document.querySelectorAll(".option").forEach((btn) => {
+        const idx = Number(btn.dataset.index);
+        btn.disabled = true;
+        if (idx === item.answer) btn.classList.add("correct");
+        if (idx === index && idx !== item.answer) btn.classList.add("wrong");
+      });
+
+      const answerLetter = String.fromCharCode(65 + item.answer);
+      const selectedText = index === null ? "未作答，直接查看解析" : (isCorrect ? "答對" : "答錯");
+      document.getElementById("explainBox").classList.add("show");
+      document.getElementById("explainBox").innerHTML = `<strong>${selectedText}。</strong> 正確答案：${answerLetter}。${escapeHtml(item.exp)}`;
+      document.getElementById("nextBtn").disabled = false;
+      el.scoreText.textContent = `得分 ${state.score}`;
+      state.answers.push({ id: item.id, selected: index, correct: isCorrect });
+    }
+
+    function nextQuestion() {
+      if (state.current < state.session.length - 1) {
+        state.current += 1;
+        renderQuestion();
+      } else {
+        renderResult();
+      }
+    }
+
+    function renderResult() {
+      const total = state.session.length;
+      const rate = Math.round(state.score / total * 100);
+      updateProgress(total, total);
+      el.quizArea.className = "empty-state";
+      el.quizArea.innerHTML = "本回合完成。可以看下方錯題整理，或重新開始下一回合。";
+
+      const wrongAnswers = state.answers
+        .filter((ans) => !ans.correct)
+        .map((ans) => questionBank.find((item) => item.id === ans.id))
+        .filter(Boolean);
+
+      el.resultBox.classList.add("show");
+      el.resultBox.innerHTML = `
+        <h2>本回合 ${state.score}/${total} 題，正確率 ${rate}%</h2>
+        <p>${getResultMessage(rate)}</p>
+        <div class="actions" style="justify-content:flex-start">
+          <button class="inline-btn primary-inline" type="button" id="againBtn">再刷一回合</button>
+          <button class="inline-btn" type="button" id="reviewWrongBtn">只練本次錯題</button>
+        </div>
+        <div class="review-list">
+          ${wrongAnswers.length ? wrongAnswers.map((item) => `
+            <div class="review-item">
+              <b>${item.id}｜${item.topic}</b><br>
+              ${escapeHtml(item.q)}<br>
+              正確觀念：${escapeHtml(item.exp)}
+            </div>
+          `).join("") : `<div class="review-item">這回合沒有錯題，很漂亮。下一回合可以改練另一科或提高題數。</div>`}
+        </div>
+      `;
+      document.getElementById("againBtn").addEventListener("click", startQuiz);
+      document.getElementById("reviewWrongBtn").addEventListener("click", () => {
+        const ids = wrongAnswers.map((item) => item.id);
+        if (!ids.length) return;
+        state.session = shuffle(questionBank.filter((item) => ids.includes(item.id)));
+        state.current = 0;
+        state.score = 0;
+        state.answers = [];
+        el.resultBox.classList.remove("show");
+        renderQuestion();
+      });
+    }
+
+    function updateProgress(current, total) {
+      if (!total) {
+        el.progressText.textContent = "尚未開始";
+        el.progressFill.style.width = "0%";
+        return;
+      }
+      el.progressText.textContent = `第 ${current} / ${total} 題`;
+      el.progressFill.style.width = `${Math.round(current / total * 100)}%`;
+    }
+
+    function updateWrongRecord(id, isCorrect) {
+      const set = new Set(state.records.wrongIds);
+      if (isCorrect) set.delete(id);
+      else set.add(id);
+      state.records.wrongIds = [...set];
+    }
+
+    function toggleStar(id) {
+      const set = new Set(state.records.starredIds);
+      if (set.has(id)) set.delete(id);
+      else set.add(id);
+      state.records.starredIds = [...set];
+      saveRecords();
+      const starBtn = document.getElementById("starBtn");
+      if (starBtn) starBtn.textContent = set.has(id) ? "取消收藏" : "收藏本題";
+    }
+
+    function resetRecords() {
+      if (!confirm("確定要清除累計作答、錯題與收藏紀錄？")) return;
+      state.records = { total: 0, correct: 0, wrongIds: [], starredIds: [] };
+      saveRecords();
+      renderTopicOptions();
+    }
+
+    function getResultMessage(rate) {
+      if (rate >= 90) return "狀態很好，接下來請把錯題原因整理成比較表，避免考場被相似概念混淆。";
+      if (rate >= 75) return "已經有基礎手感，建議針對錯題主題回讀官方學習指引，再做第二輪。";
+      if (rate >= 60) return "概念大致有碰到，但辨識度還不穩。先用 10 題短測加強名詞差異與情境判斷。";
+      return "這回合先不要急，回到考科地圖，把 AI 概念、資料處理、導入規劃三塊補起來。";
+    }
+
+    function shuffle(items) {
+      const arr = [...items];
+      for (let i = arr.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function buildHistoricalStyleQuestions(targetCount) {
+      const concepts = [
+        { subject: "s1", topic: "考古題改寫：AI概念", keyword: "人工智慧", correct: "讓系統具備感知、理解、推論、學習或生成等能力，協助完成特定任務", wrong: ["只等同於傳統試算表加總", "只要使用電腦就一定是人工智慧", "完全不需要資料與演算法即可自動產生結果"], exp: "人工智慧重點在模擬或延伸人類智慧能力，並應用於實際任務。" },
+        { subject: "s1", topic: "考古題改寫：AI概念", keyword: "弱人工智慧", correct: "針對特定任務表現良好，例如推薦、辨識或客服問答", wrong: ["具備人類所有通用智慧", "完全不需要限定任務", "等同於所有硬體設備"], exp: "目前多數企業 AI 應用屬於針對特定任務設計的弱人工智慧。" },
+        { subject: "s1", topic: "考古題改寫：AI概念", keyword: "鑑別式 AI", correct: "偏重分類、判斷、預測或辨識輸入資料", wrong: ["主要用來產生全新文章或圖片", "不需要任何模型訓練或規則", "只能用於硬體維修"], exp: "鑑別式 AI 常回答這是什麼、屬於哪一類、是否會發生等問題。" },
+        { subject: "s1", topic: "考古題改寫：AI概念", keyword: "生成式 AI", correct: "可依提示產生文字、圖片、程式、語音或其他內容草稿", wrong: ["只能做二元分類", "一定能保證輸出完全正確", "不會產生偏誤或幻覺"], exp: "生成式 AI 以內容生成為核心，但仍需檢查正確性與風險。" },
+        { subject: "s1", topic: "考古題改寫：資料概念", keyword: "結構化資料", correct: "具有固定欄位與列，例如交易明細、會員表或關聯式資料庫", wrong: ["完全沒有格式的語音檔", "只包含圖片像素", "無法用表格方式整理"], exp: "結構化資料容易以表格、欄位和資料庫方式管理。" },
+        { subject: "s1", topic: "考古題改寫：資料概念", keyword: "半結構化資料", correct: "具有標籤或階層結構，但不一定是固定表格，例如 JSON 或 XML", wrong: ["完全沒有任何結構", "只能是紙本文件", "一定不能被機器讀取"], exp: "半結構化資料有一定規則，常見於 API、網頁資料與系統交換格式。" },
+        { subject: "s1", topic: "考古題改寫：資料概念", keyword: "非結構化資料", correct: "文字、圖片、音訊、影片等不具固定欄列格式的資料", wrong: ["只有固定欄位的銷售表", "只存在於關聯式資料庫", "不能用於任何 AI 應用"], exp: "非結構化資料仍可透過 NLP、影像辨識或語音技術進行處理。" },
+        { subject: "s1", topic: "考古題改寫：資料處理", keyword: "資料清洗", correct: "處理缺值、重複、錯誤、異常與格式不一致等問題", wrong: ["只負責美化儀表板", "只負責購買資料", "只把模型部署到雲端"], exp: "資料品質會直接影響分析與模型結果，清洗是資料流程重要步驟。" },
+        { subject: "s1", topic: "考古題改寫：資料處理", keyword: "缺值處理", correct: "需依欄位重要性、缺值比例與原因選擇補值、刪除或重新蒐集", wrong: ["所有缺值都一律填 0", "所有資料都必須直接刪除", "不會影響任何分析結果"], exp: "缺值處理沒有單一答案，必須依資料脈絡判斷。" },
+        { subject: "s1", topic: "考古題改寫：資料處理", keyword: "離群值", correct: "可能代表錯誤、特殊事件或值得追蹤的異常狀況", wrong: ["一定要無條件刪除", "一定代表模型已完成", "只會出現在文字資料"], exp: "離群值要先判斷原因，再決定保留、修正或排除。" },
+        { subject: "s1", topic: "考古題改寫：資料分析", keyword: "敘述性分析", correct: "用統計、趨勢與圖表說明資料目前發生什麼事", wrong: ["直接取代所有管理決策", "只能用於產生圖片", "不需要任何資料品質檢查"], exp: "敘述性分析回答現況，例如總量、平均、排名、趨勢與分布。" },
+        { subject: "s1", topic: "考古題改寫：資料分析", keyword: "探索性分析", correct: "從多角度觀察資料，找出可能模式、異常與關聯", wrong: ["只背誦固定答案", "只負責設定密碼", "只用於刪除資料"], exp: "探索性分析常用於找出後續建模或管理判斷的線索。" },
+        { subject: "s1", topic: "考古題改寫：機器學習", keyword: "監督式學習", correct: "使用已標註答案的資料訓練模型進行分類或預測", wrong: ["完全不需要答案標籤", "只依靠人工手寫報表", "只能用於資料備份"], exp: "監督式學習常見任務包含分類與迴歸。" },
+        { subject: "s1", topic: "考古題改寫：機器學習", keyword: "非監督式學習", correct: "沒有預先標註答案，從資料中找出群組、結構或模式", wrong: ["一定需要每筆資料都有標準答案", "只能進行二元分類", "不能用於顧客分群"], exp: "非監督式學習常見應用是分群、降維與關聯探索。" },
+        { subject: "s1", topic: "考古題改寫：機器學習", keyword: "強化學習", correct: "透過與環境互動及獎懲回饋學習較佳行動策略", wrong: ["只整理 Excel 欄位", "只用於靜態簡報排版", "完全沒有回饋機制"], exp: "強化學習常描述代理人、環境、行動、狀態與獎勵。" },
+        { subject: "s1", topic: "考古題改寫：機器學習", keyword: "分類任務", correct: "預測資料屬於哪一個類別，例如是否流失或是否詐欺", wrong: ["預測連續金額一定是分類", "只用來產生社群貼文", "與標籤資料完全無關"], exp: "分類任務輸出類別，常用於風險判斷、名單篩選與辨識。" },
+        { subject: "s1", topic: "考古題改寫：機器學習", keyword: "迴歸任務", correct: "預測連續數值，例如銷售額、需求量或客單價", wrong: ["只預測固定類別", "只用於圖片裁切", "不能做商業預測"], exp: "迴歸任務的輸出通常是數值而非類別。" },
+        { subject: "s1", topic: "考古題改寫：機器學習", keyword: "分群", correct: "依資料相似性把客戶、商品或行為分成不同群組", wrong: ["一定需要事先給定每筆正確答案", "只能處理密碼", "與行銷應用無關"], exp: "分群可協助客群經營、個人化溝通與資源配置。" },
+        { subject: "s1", topic: "考古題改寫：模型評估", keyword: "訓練資料與測試資料", correct: "用測試資料檢查模型對未見資料的泛化能力", wrong: ["只是為了讓檔案名稱不同", "測試資料也必須用來訓練", "不會影響模型可信度"], exp: "資料切分可降低只記住訓練資料的風險。" },
+        { subject: "s1", topic: "考古題改寫：模型評估", keyword: "過度擬合", correct: "模型在訓練資料表現很好，但在新資料表現不佳", wrong: ["模型完全無法學習訓練資料", "資料已經匿名化", "圖表顏色不一致"], exp: "過度擬合代表模型泛化能力不足，是模型評估常見問題。" },
+        { subject: "s1", topic: "考古題改寫：AI治理", keyword: "個資保護", correct: "蒐集、處理與使用個人資料時需有合法目的、授權與安全控管", wrong: ["只要能提升效率就可任意使用", "公開張貼會員資料較透明", "個資與 AI 導入完全無關"], exp: "個資與隱私是企業導入 AI 的核心治理議題。" },
+        { subject: "s1", topic: "考古題改寫：AI治理", keyword: "公平性", correct: "需避免模型對特定族群產生不合理或歧視性結果", wrong: ["代表所有輸出都必須完全相同", "只跟版面設計有關", "不需要檢查資料偏誤"], exp: "公平性與偏誤管理可降低不當差別待遇與聲譽風險。" },
+        { subject: "s1", topic: "考古題改寫：AI治理", keyword: "透明性與可解釋性", correct: "讓使用者能理解 AI 輸出的依據、限制與責任流程", wrong: ["要求所有模型都公開商業機密", "只代表畫面亮度較高", "不需保留任何紀錄"], exp: "可解釋性有助於信任、稽核、責任歸屬與風險控管。" },
+        { subject: "s1", topic: "考古題改寫：AI治理", keyword: "資料安全", correct: "透過權限、加密、稽核與最小必要使用降低資料外洩風險", wrong: ["讓所有人共用同一組帳號", "把機密資料貼到公開平台", "取消所有存取紀錄"], exp: "資料安全是 AI 專案能否進入企業流程的基礎。" },
+        { subject: "s1", topic: "考古題改寫：應用情境", keyword: "推薦系統", correct: "依使用者行為、偏好或相似客群提供個人化內容或商品", wrong: ["只能用於刪除資料", "與顧客經營完全無關", "一定不需要任何歷史資料"], exp: "推薦系統常用於電商、內容平台、會員經營與交叉銷售。" },
+        { subject: "s1", topic: "考古題改寫：應用情境", keyword: "流失預測", correct: "利用歷史行為辨識較可能離開或停止購買的顧客", wrong: ["只用於產生圖片", "只能統計已離職員工", "不需定義流失標準"], exp: "流失預測需要明確標籤與可行的挽回策略。" },
+        { subject: "s1", topic: "考古題改寫：應用情境", keyword: "影像辨識", correct: "讓系統判斷影像中的物件、瑕疵、文字或場景", wrong: ["只能處理文字表格", "不能用於品質檢測", "一定屬於資料刪除流程"], exp: "影像辨識可用於製造、醫療、零售與安全監控等場景。" },
+        { subject: "s1", topic: "考古題改寫：應用情境", keyword: "自然語言處理", correct: "處理人類語言，例如分類、摘要、翻譯、問答與情緒分析", wrong: ["只能處理感測器電壓", "不能處理客服留言", "只用於螢幕校色"], exp: "自然語言處理是文字與語音相關 AI 應用的基礎。" },
+        { subject: "s1", topic: "考古題改寫：資料視覺化", keyword: "折線圖", correct: "適合呈現時間序列趨勢，例如每月銷售變化", wrong: ["最適合呈現組織層級", "只用於密碼加密", "不能呈現任何數值"], exp: "折線圖常用於趨勢、波動與時間變化比較。" },
+        { subject: "s1", topic: "考古題改寫：資料視覺化", keyword: "散佈圖", correct: "適合觀察兩個數值變數之間的關係或相關性", wrong: ["只用於流程審批", "不能呈現數值", "主要用於安裝 PWA"], exp: "散佈圖可觀察關聯、群聚與離群點。" },
+        { subject: "s1", topic: "考古題改寫：資料視覺化", keyword: "長條圖", correct: "適合比較不同類別的數值大小，例如各區業績", wrong: ["最適合呈現密碼規則", "只能展示影片", "不適合任何類別比較"], exp: "長條圖是商業報表中常見的類別比較圖表。" },
+
+        { subject: "s2", topic: "考古題改寫：No Code/Low Code", keyword: "No Code", correct: "讓非技術人員透過視覺化介面快速建立簡單應用或流程", wrong: ["一定需要大量手寫程式", "只能訓練大型語言模型", "完全不需任何治理"], exp: "No Code 適合快速原型、部門流程與簡單自動化。" },
+        { subject: "s2", topic: "考古題改寫：No Code/Low Code", keyword: "Low Code", correct: "以視覺化開發為主，必要時可用少量程式做整合與客製", wrong: ["完全禁止程式擴充", "只用於圖片生成", "不能連接企業系統"], exp: "Low Code 較適合需要一定彈性、整合或企業流程的應用。" },
+        { subject: "s2", topic: "考古題改寫：Prompt", keyword: "提示工程", correct: "透過清楚的角色、任務、背景、限制與格式提升 AI 輸出品質", wrong: ["只要輸入越少字越好", "不需要說明任何情境", "能保證永遠沒有錯誤"], exp: "提示品質會影響生成式 AI 的輸出方向、完整度與可用性。" },
+        { subject: "s2", topic: "考古題改寫：Prompt", keyword: "角色設定", correct: "指定 AI 以特定專家、職務或溝通立場回應", wrong: ["刪除全部背景資訊", "只改變瀏覽器圖示", "與輸出風格無關"], exp: "角色設定能協助模型對齊受眾、專業深度與語氣。" },
+        { subject: "s2", topic: "考古題改寫：Prompt", keyword: "輸出格式", correct: "明確要求表格、條列、JSON、簡報大綱或指定字數", wrong: ["讓 AI 自行猜測所有格式", "不會影響可用性", "只能用於圖片檔"], exp: "輸出格式可提升結果可讀性，也方便後續複製到工作流程。" },
+        { subject: "s2", topic: "考古題改寫：生成式AI工具", keyword: "文字生成工具", correct: "可協助撰寫草稿、摘要、改寫、分類與問答，但需人工審核", wrong: ["輸出一定完全正確", "可以直接取代所有責任", "不能用於商業內容"], exp: "文字生成工具適合加速內容與知識工作，但仍需驗證與治理。" },
+        { subject: "s2", topic: "考古題改寫：生成式AI工具", keyword: "圖片生成工具", correct: "可依文字提示產生視覺草圖、風格提案或素材方向", wrong: ["完全不涉及著作權風險", "只會輸出數字表格", "不能受提示影響"], exp: "圖片生成應注意授權、品牌一致性、肖像與商標風險。" },
+        { subject: "s2", topic: "考古題改寫：生成式AI工具", keyword: "簡報生成工具", correct: "可協助建立架構、頁面草稿與視覺方向，但商業判斷仍需人工確認", wrong: ["保證主管一定通過", "完全不用確認資料來源", "不能用於企業溝通"], exp: "簡報工具能加速產出，但內容正確與策略取捨仍由人負責。" },
+        { subject: "s2", topic: "考古題改寫：生成式AI工具", keyword: "程式碼生成工具", correct: "可協助產生範例、除錯與解釋程式，但需測試與安全檢查", wrong: ["產生的程式一定無漏洞", "不需要任何工程審查", "只能產生簡報動畫"], exp: "程式碼生成可提升效率，但仍需版本控管、測試與資安檢查。" },
+        { subject: "s2", topic: "考古題改寫：導入評估", keyword: "需求盤點", correct: "先釐清業務目標、流程痛點、使用者與成功指標", wrong: ["先買最貴工具再找問題", "只看工具名稱是否流行", "不需要訪談使用者"], exp: "AI 導入應從業務問題出發，而不是從工具展示出發。" },
+        { subject: "s2", topic: "考古題改寫：導入評估", keyword: "資料可用性", correct: "評估資料是否足夠、合法、品質可用且能支援目標情境", wrong: ["資料越機密越適合直接外傳", "完全不影響 AI 導入", "只看資料夾名稱即可判斷"], exp: "資料條件會影響 AI 專案能不能做、做得準不準與風險高低。" },
+        { subject: "s2", topic: "考古題改寫：導入評估", keyword: "成本效益", correct: "比較投入資源與可量化效益，例如省時、降錯、提升體驗或增加營收", wrong: ["只看工具介面顏色", "不需要 KPI", "成本永遠等於零"], exp: "成本效益評估可協助選擇優先導入場景。" },
+        { subject: "s2", topic: "考古題改寫：導入評估", keyword: "使用者採用", correct: "評估員工是否願意使用、是否理解流程，以及是否需要訓練", wrong: ["上線後一定自然被使用", "與導入成效完全無關", "只需要管理者知道即可"], exp: "AI 工具若無法被使用者採用，就難以產生實際成效。" },
+        { subject: "s2", topic: "考古題改寫：導入規劃", keyword: "試點導入", correct: "先以小範圍、低風險、高價值場景驗證成效再擴大", wrong: ["第一次就全面替換所有流程", "不需要收集回饋", "只做展示不設指標"], exp: "試點可降低風險、驗證假設並累積內部推動經驗。" },
+        { subject: "s2", topic: "考古題改寫：導入規劃", keyword: "KPI 設定", correct: "將 AI 成效連結到效率、品質、營收、滿意度或風險控管", wrong: ["只看頁面是否漂亮", "不需和業務目標連結", "上線後才隨意猜測"], exp: "KPI 是判斷 AI 專案是否有效的重要依據。" },
+        { subject: "s2", topic: "考古題改寫：導入規劃", keyword: "教育訓練", correct: "協助使用者理解工具限制、操作方式、風險與正確使用情境", wrong: ["只會降低採用率", "完全不需要安排", "應只教工具名稱"], exp: "教育訓練能提升採用率並降低誤用風險。" },
+        { subject: "s2", topic: "考古題改寫：導入規劃", keyword: "SOP", correct: "把使用時機、輸入資料、審核流程與責任分工標準化", wrong: ["讓每個人完全隨意使用", "只用於裝飾文件", "不需連結風險控管"], exp: "SOP 可讓 AI 應用穩定複製並符合治理要求。" },
+        { subject: "s2", topic: "考古題改寫：風險管理", keyword: "幻覺", correct: "AI 可能產生看似合理但事實錯誤或不存在的內容", wrong: ["代表系統一定離線", "只會發生在手寫紙本", "可完全不用檢查"], exp: "幻覺是生成式 AI 常見風險，需透過資料依據、覆核與限制降低。" },
+        { subject: "s2", topic: "考古題改寫：風險管理", keyword: "著作權", correct: "使用 AI 生成內容時需注意素材來源、授權、商標與引用方式", wrong: ["生成內容永遠沒有法律風險", "只要免費工具就可任意商用", "不需保留任何來源"], exp: "對外發布或商業使用時，著作權與授權風險必須被檢查。" },
+        { subject: "s2", topic: "考古題改寫：風險管理", keyword: "機密資料", correct: "不應將未授權的內部資料、個資或商業機密輸入外部工具", wrong: ["輸入越多機密越安全", "所有外部工具都可任意使用", "與資安無關"], exp: "機密與個資輸入外部 AI 工具可能造成資料外洩或合規問題。" },
+        { subject: "s2", topic: "考古題改寫：風險管理", keyword: "人工覆核", correct: "在高風險、對外承諾、財務、法規或品牌內容中保留人員審查", wrong: ["所有 AI 輸出都可直接發布", "代表完全不使用 AI", "只會增加風險"], exp: "人工覆核是生成式 AI 落地的重要安全閥。" },
+        { subject: "s2", topic: "考古題改寫：風險管理", keyword: "偏誤", correct: "資料或模型可能讓輸出對特定族群、情境或選項產生不合理傾向", wrong: ["只會讓字體變斜", "完全不需監測", "與訓練資料無關"], exp: "偏誤需透過資料檢查、測試、監控與治理降低。" },
+        { subject: "s2", topic: "考古題改寫：企業應用", keyword: "客服 AI", correct: "可協助摘要、建議回覆與查找知識，但敏感案件應人工處理", wrong: ["可自動承諾所有賠償", "不需知識庫依據", "不能提供任何效率幫助"], exp: "客服 AI 適合提高效率，但需搭配知識庫與升級處理規則。" },
+        { subject: "s2", topic: "考古題改寫：企業應用", keyword: "行銷內容生成", correct: "可產出多版本文案與受眾溝通草稿，但需品牌與法規審核", wrong: ["能保證所有顧客成交", "不用檢查事實", "不能設定語氣"], exp: "生成式 AI 可加速行銷內容，但對外內容需審核。" },
+        { subject: "s2", topic: "考古題改寫：企業應用", keyword: "銷售名單排序", correct: "可依歷史互動、成交機率或客戶價值協助優先安排跟進", wrong: ["完全不需要資料", "只看名單姓名筆畫", "與業務行動無關"], exp: "AI 預測可協助業務資源配置，但需搭配實際銷售策略。" },
+        { subject: "s2", topic: "考古題改寫：企業應用", keyword: "訓練課程設計", correct: "可協助產出課綱、案例、測驗與角色扮演腳本", wrong: ["可取代所有講師判斷", "不能用於學習評量", "一定不需校對"], exp: "AI 可支援培訓設計，但學習目標與內容品質需專業把關。" },
+        { subject: "s2", topic: "考古題改寫：企業應用", keyword: "流程自動化", correct: "適合處理規則明確、重複性高、資料可取得且風險可控的流程", wrong: ["最適合完全不可定義的流程", "不需要任何例外處理", "一定只能人工執行"], exp: "流程自動化應選擇可標準化且效益可衡量的場景。" },
+        { subject: "s2", topic: "考古題改寫：RAG", keyword: "檢索增強生成", correct: "先檢索企業或外部知識，再讓模型依據資料生成回答", wrong: ["完全不查資料就回答", "只是一種圖片濾鏡", "會自動消除所有治理需求"], exp: "RAG 可提升回答依據與更新性，但仍需權限與資料品質管理。" },
+        { subject: "s2", topic: "考古題改寫：導入治理", keyword: "權責分工", correct: "明確定義業務、IT、法務、資安與管理層在 AI 專案中的責任", wrong: ["出錯時不需要任何人負責", "只交給工具供應商即可", "不需跨部門溝通"], exp: "AI 專案常跨部門，權責清楚才能落地與控風險。" },
+        { subject: "s2", topic: "考古題改寫：導入治理", keyword: "持續監測", correct: "上線後追蹤成效、錯誤、使用率、風險事件與改善需求", wrong: ["上線後永遠不用檢查", "只在簡報展示時需要", "會讓模型停止運作"], exp: "AI 導入是持續改善，不是一次性安裝。" },
+        { subject: "s2", topic: "考古題改寫：導入治理", keyword: "模型依賴", correct: "過度依賴 AI 輸出可能削弱判斷，因此需保留人類決策與覆核", wrong: ["代表所有人都不准使用工具", "不會造成任何風險", "只影響圖示顏色"], exp: "AI 是輔助決策工具，責任與判斷仍需由組織承擔。" },
+        { subject: "s2", topic: "考古題改寫：導入治理", keyword: "擴大導入", correct: "需在試點成效、SOP、資源、訓練與風險控制成熟後推進", wrong: ["不需驗證就全面上線", "只要公告即可成功", "不需要使用者回饋"], exp: "擴大導入前要確認效益可複製且風險可管理。" }
+      ];
+
+      const stems = [
+        (c) => `【公告試題考點改寫】關於「${c.keyword}」，下列敘述何者最適當？`,
+        (c) => `企業規劃 AI 應用時，若題目考到「${c.keyword}」，最應掌握哪一個觀念？`,
+        (c) => `下列哪一項最符合「${c.keyword}」在 AI 應用規劃中的意義？`,
+        (c) => `在 iPAS 初級常見情境題中，「${c.keyword}」較適合對應哪一種判斷？`,
+        (c) => `若要向主管說明「${c.keyword}」，下列哪一個說法最正確？`,
+        (c) => `針對「${c.keyword}」的考點，下列哪一項最不容易誤解？`,
+        (c) => `某企業正在導入 AI，遇到「${c.keyword}」相關議題時，較合理的做法是什麼？`,
+        (c) => `考古題常以情境方式測驗「${c.keyword}」，下列哪一項最符合其核心？`
+      ];
+
+      const built = [];
+      for (let i = 0; i < targetCount; i += 1) {
+        const concept = concepts[i % concepts.length];
+        const stem = stems[Math.floor(i / concepts.length) % stems.length](concept);
+        const correctIndex = i % 4;
+        const options = [];
+        const wrongs = concept.wrong.slice(0, 3);
+        for (let opt = 0; opt < 4; opt += 1) {
+          options.push(opt === correctIndex ? concept.correct : wrongs.shift());
+        }
+        built.push({
+          id: `hx-${String(i + 1).padStart(3, "0")}`,
+          subject: concept.subject,
+          topic: concept.topic,
+          q: stem,
+          options,
+          answer: correctIndex,
+          exp: concept.exp
+        });
+      }
+      return built;
+    }
+  </script>
+</body>
+</html>
